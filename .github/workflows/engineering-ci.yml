@@ -4,10 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches:
-      - main
-      - 'feat/**'
-      - 'ci/**'
+    branches: [main]
 
 permissions:
   contents: read
@@ -23,21 +20,32 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
 
-      - name: Verify source
+      - name: Verify changes
         run: |
-          git diff --check HEAD
-
-      - name: Python tests
-        run: |
-          if [ -d tests ]; then
-            python3 -B -m unittest discover -s tests -v
-          elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "No tests in this revision."
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --check HEAD^1 HEAD
           else
-            echo "Baseline repository without tests."
+            git diff --check HEAD^ HEAD
           fi
+
+      - name: Required Python tests
+        run: |
+          python3 -I -B - <<'PY'
+          import sys
+          import unittest
+          sys.path.insert(0, ".")
+          suite = unittest.defaultTestLoader.discover("tests")
+          count = suite.countTestCases()
+          print("TEST_COUNT=" + str(count))
+          if count < 1:
+              raise SystemExit("No tests discovered")
+          result = unittest.TextTestRunner(
+              verbosity=2
+          ).run(suite)
+          sys.exit(not result.wasSuccessful())
+          PY
