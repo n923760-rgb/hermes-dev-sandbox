@@ -16,3 +16,5 @@ Tests:
 ```bash
 python3 -m unittest discover -s tests -t . -v
 ```
+
+Signed approval operational canary.
