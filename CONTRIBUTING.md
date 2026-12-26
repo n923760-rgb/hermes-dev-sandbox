@@ -2,8 +2,8 @@
 
 ## Before you start
 
-- Read `README.md` and `AGENTS.md` (when present).
-- Never commit `.env` files, credentials, tokens, databases, customer data,
+- Read `README.md` and `AGENTS.md` when present.
+- Never commit `.env` files, environment tokens, databases, customer data,
   SQL exports or local backups.
 - Keep changes focused and add or update tests for behavior changes.
 
@@ -17,12 +17,12 @@
 
 ## Pull requests
 
-- Do not add secrets to workflow files or test fixtures.
+- Do not add sensitive values to workflow files or test fixtures.
 - Keep new dependencies justified; pinned versions and lock files are preferred.
 - Preserve existing project conventions and safety boundaries.
-- Do not change repository security settings or workflow permissions without
-  owner approval.
+- Do not change repository settings or workflow permissions without owner
+  approval.
 
-## Reporting security issues
+## Reporting safety issues
 
-Do not open a public issue. Follow `SECURITY.md`.
+Do not open a public issue. Use GitHub private vulnerability reporting.
